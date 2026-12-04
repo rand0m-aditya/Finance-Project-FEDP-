@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>-FinCalcu. — Financial Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-row">
+    <h1>-FinCalcu.</h1>
+    <span class="kicker mono">TIME VALUE OF MONEY · VOL. 1</span>
+  </div>
+  <p class="deck">Seven calculators for the arithmetic of interest — what money today is worth tomorrow, and what money tomorrow is worth today. Pick one below, or compare scenarios side by side.</p>
+</header>
+
+<div class="shell"><aside class="sidebar" id="sidebar"></aside>
+<main>
+<div id="tab-tvm">
+  <section id="home">
+    <div class="grid" id="cardGrid"></div>
+    <div class="compare-card" id="compareCard" onclick="openCompare()" tabindex="0" role="button">
+      <div class="tag">Multi-scenario</div>
+      <h3>Compare Scenarios</h3>
+      <p>Run the same calculator with different numbers, or pit different calculators against each other, then overlay the results on one chart.</p>
+      <div class="formula-box">scenario 1 vs scenario 2 vs scenario 3 ...</div>
+    </div>
+  </section>
+
+  <section id="calc">
+    <button class="back-link" onclick="goHome()">&larr; back to all calculators</button>
+    <div class="calc-head">
+      <span class="tag" id="calcTag"></span>
+      <h2 id="calcTitle"></h2>
+      <p id="calcDesc"></p>
+      <div class="formula-box" id="calcFormula"></div>
+    </div>
+    <div class="calc-body">
+      <div id="calcInputs"></div>
+      <div>
+        <div class="result-panel">
+          <div class="result-top">
+            <div class="label" id="resultLabel">Result</div>
+            <div class="value" id="resultValue">—</div>
+          </div>
+          <div class="stat-row" id="statRow"></div>
+        </div>
+
+        <div class="amort-wrap" id="trendWrap" style="display:none;">
+          <h3>Value over time <span class="tag">projected balance per period</span></h3>
+          <div class="chart-toolbar">
+            <button class="chip-btn" onclick="openZoom()">⤢ Zoom chart</button>
+            <button class="chip-btn" onclick="downloadCSV()">⬇ Download CSV</button>
+          </div>
+          <canvas id="trendChart"></canvas>
+          <div class="legend">
+            <span><span class="swatch" id="trendSwatch"></span>Value</span>
+          </div>
+        </div>
+
+        <div class="amort-wrap" id="amortWrap" style="display:none;">
+          <h3>Amortization <span class="tag">principal vs. interest, per period</span></h3>
+          <div class="chart-toolbar">
+            <button class="chip-btn" onclick="openZoom()">⤢ Zoom chart</button>
+            <button class="chip-btn" onclick="openTableZoom()">⤢ Zoom table</button>
+            <button class="chip-btn" onclick="downloadCSV()">⬇ Download CSV</button>
+          </div>
+          <canvas id="amortChart"></canvas>
+          <div class="legend">
+            <span><span class="swatch" style="background:var(--green)"></span>Principal</span>
+            <span><span class="swatch" style="background:var(--rust)"></span>Interest</span>
+            <span><span class="swatch" style="background:var(--gold)"></span>Balance (line)</span>
+          </div>
+          <div class="table-scroll">
+            <table class="amort-table">
+              <thead>
+                <tr><th>Period</th><th>Opening Bal.</th><th>EMI</th><th>Interest</th><th>Principal</th><th>Closing Bal.</th></tr>
+              </thead>
+              <tbody id="amortBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <button class="back-link" onclick="goHome()">&larr; back to all calculators</button>
+    <div class="calc-head">
+      <span class="tag">Multi-scenario</span>
+      <h2>Compare Scenarios</h2>
+      <p>Build a scenario with any calculator, add it to the comparison, then repeat with different numbers (or a different calculator) to see the curves side by side.</p>
+    </div>
+
+    <div class="calc-body">
+      <div>
+        <div class="field">
+          <label for="cmpType">Calculator</label>
+          <select id="cmpType"></select>
+        </div>
+        <div class="field">
+          <label for="cmpLabel">Scenario name (optional)</label>
+          <input type="text" id="cmpLabel" placeholder="e.g. Conservative plan">
+        </div>
+        <div id="cmpInputs"></div>
+        <button class="chip-btn chip-btn-accent" onclick="addScenario()">+ Add to comparison</button>
+      </div>
+
+      <div>
+        <div class="result-panel">
+          <div class="result-top">
+            <div class="label">Scenarios</div>
+            <div class="value" style="font-size:20px;" id="cmpCount">0 added</div>
+          </div>
+          <div id="scenarioList" class="scenario-list"></div>
+        </div>
+
+        <div class="amort-wrap" id="cmpChartWrap" style="display:none;">
+          <h3>Overlaid comparison <span class="tag">value per period, all scenarios</span></h3>
+          <div class="chart-toolbar">
+            <button class="chip-btn" onclick="openCompareZoom()">⤢ Zoom chart</button>
+            <button class="chip-btn" onclick="downloadCompareCSV()">⬇ Download CSV</button>
+            <button class="chip-btn" onclick="clearScenarios()">✕ Clear all</button>
+          </div>
+          <canvas id="cmpChart"></canvas>
+          <div class="legend" id="cmpLegend"></div>
+
+          <div class="table-scroll">
+            <table class="amort-table" id="cmpTable">
+              <thead>
+                <tr><th>Scenario</th><th>Calculator</th><th>Result</th><th>Periods</th></tr>
+              </thead>
+              <tbody id="cmpTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="amort-wrap" id="loanCompareWrap" style="display:none;">
+          <h3>Loan amortization — side by side <span class="tag">opening / EMI / interest / principal / closing, per loan scenario</span></h3>
+          <div class="chart-toolbar">
+            <button class="chip-btn" onclick="downloadLoanCompareCSV()">⬇ Download CSV</button>
+          </div>
+          <div class="loan-compare-grid" id="loanCompareGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="tab-eng" style="display:none"></div>
+<div id="tab-cb" style="display:none"></div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="zoomModal" onclick="if(event.target===this) closeZoom();">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="zoomModalTitle">Chart — zoomed</span>
+      <button class="chip-btn" onclick="closeZoom()">✕ Close</button>
+    </div>
+    <canvas id="zoomChart"></canvas>
+    <div class="legend" id="zoomLegend">
+      <span><span class="swatch" style="background:var(--green)"></span>Principal</span>
+      <span><span class="swatch" style="background:var(--rust)"></span>Interest</span>
+      <span><span class="swatch" style="background:var(--gold)"></span>Balance (line)</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tableZoomModal" onclick="if(event.target===this) closeTableZoom();">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-head">
+      <span>Amortization schedule — full view</span>
+      <div style="display:flex; gap:10px;">
+        <button class="chip-btn" onclick="downloadCSV()">⬇ Download CSV</button>
+        <button class="chip-btn" onclick="closeTableZoom()">✕ Close</button>
+      </div>
+    </div>
+    <div class="table-scroll table-scroll-tall">
+      <table class="amort-table excel-table">
+        <thead>
+          <tr><th>Period</th><th>Opening Bal.</th><th>EMI</th><th>Interest</th><th>Principal</th><th>Closing Bal.</th></tr>
+        </thead>
+        <tbody id="zoomTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>-FINCALCU. — for estimation only, not financial advice. Rules: investment at year 0 · inflows at year end · tax &amp; inflation ignored · discount factors to 4 decimals · answers to 2 decimals.</footer>
+
+<script src="js/app.js"></script>
+<script src="js/finance.js"></script>
+</body>
+</html>
+
